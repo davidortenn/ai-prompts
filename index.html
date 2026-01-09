@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Prompts</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; max-width: 900px; }
+    h1 { margin: 0 0 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    button {
+      padding: 14px 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 12px;
+      cursor: pointer; text-align: left; background: #fff;
+    }
+    button:hover { border-color: #888; }
+    .status { margin-top: 14px; font-size: 14px; color: #333; }
+    .small { font-size: 12px; color: #666; margin-top: 6px; }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #f2f2f2; padding: 2px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>AI Prompt Buttons</h1>
+  <div class="small">Click a button to copy. Then paste with <span class="kbd">Ctrl+V</span>.</div>
+
+  <div class="grid" id="buttons"></div>
+
+  <div class="status" id="status"></div>
+
+<script>
+  // === EDIT YOUR PROMPTS HERE ===
+  const PROMPTS = [
+    {
+      label: "Copy: Back is blank",
+      text: "Back is blank"
+    },
+    {
+      label: "Copy: Hydration check",
+      text: "Water check: how many ounces since last check?"
+    },
+    {
+      label: "Copy: Transcript rules",
+      text:
+`Extract the text verbatim from the newest image only, using this exact format:
+
+[Text Analysis Output]
+
+Plaintext
+
+[PRINTED TEXT]
+(Insert printed text here or "None" if none exists)
+
+[WATERMARK TEXT]
+(Insert watermark text here or "None" if none exists)
+
+[HANDWRITTEN TEXT]
+(Replicate the text exactly as written, maintaining a strict 1:1 line-for-line correspondence with the image. Use leading spaces to mirror indentations, centering, or specific alignments so the digital output visually matches the original layout.)
+
+Footnote rule: If any portion is uncertain, add:
+Footnote: Best guess – uncertainty in [SECTION]: “[exact characters or words in question]”`
+    }
+  ];
+
+  const statusEl = document.getElementById("status");
+  const buttonsEl = document.getElementById("buttons");
+
+  function setStatus(msg) {
+    statusEl.textContent = msg;
+    clearTimeout(setStatus._t);
+    setStatus._t = setTimeout(() => statusEl.textContent = "", 2500);
+  }
+
+  async function copyText(text) {
+    // Modern browsers (HTTPS required, which GitHub Pages is)
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    // Fallback for older browsers
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  }
+
+  PROMPTS.forEach((p) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = p.label;
+    b.addEventListener("click", async () => {
+      try {
+        await copyText(p.text);
+        setStatus(`✅ Copied: ${p.label.replace("Copy: ", "")}`);
+      } catch (e) {
+        setStatus("❌ Copy failed. Your browser may be blocking clipboard access.");
+      }
+    });
+    buttonsEl.appendChild(b);
+  });
+</script>
+</body>
+</html>
